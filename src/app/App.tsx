@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import HomePage from "../decision-log/components/HomePage";
 import { DecisionWorkspace } from "../decision-log/components/DecisionWorkspace";
 import { AtelierNav } from "../decision-log/components/AtelierNav";
@@ -7,16 +7,36 @@ import { WebglProvider } from "../decision-log/components/webgl-provider/webgl-p
 import { StaircasePreloader } from "../shared/ui/StaircasePreloader";
 import "./styles.css";
 
+const CaseStudyPage = lazy(() => import("./CaseStudyPage"));
+
+function isCaseStudyRoute() {
+  return window.location.hash === "#/case-study";
+}
+
 export default function App() {
-  const [hasEntered, setHasEntered] = useState(false);
+  const [isCaseStudy, setIsCaseStudy] = useState(isCaseStudyRoute);
+  const [hasEntered, setHasEntered] = useState(isCaseStudyRoute);
   const [view, setView] = useState<"landing" | "demo">("landing");
   const finishIntro = useCallback(() => setHasEntered(true), []);
+
   useEffect(() => {
-    document.body.dataset.appView = view;
+    const syncRoute = () => {
+      const nextIsCaseStudy = isCaseStudyRoute();
+      setIsCaseStudy(nextIsCaseStudy);
+      if (nextIsCaseStudy) setHasEntered(true);
+    };
+
+    window.addEventListener("hashchange", syncRoute);
+    return () => window.removeEventListener("hashchange", syncRoute);
+  }, []);
+
+  useEffect(() => {
+    document.body.dataset.appView = isCaseStudy ? "case-study" : view;
     return () => {
       delete document.body.dataset.appView;
     };
-  }, [view]);
+  }, [isCaseStudy, view]);
+
   const openDemo = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
     setHasEntered(true);
@@ -29,6 +49,20 @@ export default function App() {
       document.querySelector<HTMLButtonElement>(".decision-header-demo")?.focus();
     });
   }, []);
+
+  if (isCaseStudy) {
+    return (
+      <Suspense
+        fallback={
+          <main className="case-study-page" aria-busy="true">
+            Loading case study…
+          </main>
+        }
+      >
+        <CaseStudyPage />
+      </Suspense>
+    );
+  }
 
   return (
     <>

@@ -5,7 +5,7 @@ const links = [
   { href: "#reasoning", label: "The reasoning" },
   { href: "#examples", label: "Examples" },
   { label: "About" },
-  { label: "Journal" },
+  { href: "#/case-study", label: "Case study" },
   { label: "Contact" },
 ];
 
