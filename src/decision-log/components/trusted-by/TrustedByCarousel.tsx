@@ -68,7 +68,7 @@ function LogoList({ hidden = false }: { hidden?: boolean }) {
 export function TrustedByCarousel() {
     return (
         <section id='examples' className='trusted-by' aria-labelledby='trusted-by-heading'>
-            <div className='site-grid mx-2 mb-6 px-0 md:mx-[2.8vw] md:mb-8'>
+            <div className='site-grid mx-2 mb-3 px-0 md:mx-[2.8vw] md:mb-4'>
                 <h2
                     id='trusted-by-heading'
                     className='col-span-6 text-[11px] font-medium tracking-[0.04em] text-[#6f685c] md:col-span-3'
