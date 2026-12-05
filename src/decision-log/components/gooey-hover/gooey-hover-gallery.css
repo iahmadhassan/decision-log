@@ -39,11 +39,11 @@
   margin: 0;
   max-width: 90vw;
   color: #000;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-sans);
   font-size: clamp(5rem, 11vw, 11rem);
-  font-weight: 400;
-  letter-spacing: -0.08em;
-  line-height: 0.82;
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  line-height: 0.85;
   opacity: 0.16;
   mix-blend-mode: multiply;
   text-transform: uppercase;
@@ -169,11 +169,11 @@
 .gooey-gallery__caption-title {
   display: block;
   margin-left: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-sans);
   font-size: clamp(1.8rem, 3vw, 3.5rem);
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -312,9 +312,9 @@
 
 .gooey-gallery__detail-content h3 {
   margin: 0 0 3rem;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-sans);
   font-size: clamp(4rem, 8vw, 8rem);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: -0.055em;
   line-height: 0.95;
   text-transform: uppercase;

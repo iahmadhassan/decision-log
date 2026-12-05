@@ -73,10 +73,6 @@ const TIERS: PricingTier[] = [
     },
 ]
 
-const editorialSerifStyle = {
-    fontFamily: 'Georgia, "Times New Roman", serif',
-} as const
-
 export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
     const [billing, setBilling] = useState<BillingCycle>('annual')
 
@@ -93,8 +89,7 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
                     </p>
                     <h2
                         id='pricing-heading'
-                        style={editorialSerifStyle}
-                        className='mt-2 whitespace-normal text-[clamp(1.85rem,3.3vw,3.1rem)] font-normal uppercase leading-[0.95] tracking-[-0.05em] text-foreground md:whitespace-nowrap'
+                        className='mt-2 whitespace-normal font-sans text-[clamp(1.75rem,3vw,2.85rem)] font-bold uppercase leading-[0.95] tracking-[-0.045em] text-foreground md:whitespace-nowrap'
                     >
                         Simple terms for lasting memory.
                     </h2>
@@ -168,10 +163,7 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
                                     </span>
                                 </div>
 
-                                <h3
-                                    style={editorialSerifStyle}
-                                    className='mt-5 text-[28px] font-normal uppercase leading-none tracking-[-0.035em] text-foreground md:text-[32px]'
-                                >
+                                <h3 className='mt-5 font-sans text-[24px] font-bold uppercase leading-none tracking-[-0.03em] text-foreground md:text-[26px]'>
                                     {tier.name}
                                 </h3>
 
@@ -180,10 +172,7 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
                                 </p>
 
                                 <div className='mt-6 flex items-baseline gap-2.5'>
-                                    <span
-                                        style={editorialSerifStyle}
-                                        className='text-[44px] font-normal leading-none tracking-[-0.04em] text-foreground tabular-nums md:text-[50px]'
-                                    >
+                                    <span className='font-sans text-[42px] font-bold leading-none tracking-[-0.05em] text-foreground tabular-nums md:text-[48px]'>
                                         {price}
                                     </span>
                                     <span className='whitespace-normal font-sans text-[12px] font-medium normal-case text-[#6f685c]'>

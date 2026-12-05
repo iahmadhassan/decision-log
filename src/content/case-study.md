@@ -52,8 +52,6 @@ src/
 │   │   ├── gooey-hover/          Gallery component, styles, and GLSL shaders
 │   │   ├── webgl-provider/       Shared React Three Fiber render surface
 │   │   ├── lens-media/           Lens-distorted media
-│   │   ├── liquid-media/         Liquid media effect
-│   │   ├── pixel-media/          Pixelated media effect
 │   │   └── smooth-scroll/        Lenis and Motion frame coordination
 │   ├── hooks/                    Browser and rendering hooks
 │   ├── lib/                      Shared media and object-fit math
