@@ -15,6 +15,7 @@
 
 .gooey-gallery__sticky {
   position: sticky;
+  z-index: 80;
   top: 0;
   height: 100svh;
   min-height: 620px;
@@ -23,7 +24,7 @@
 
 .gooey-gallery__canvas {
   position: fixed;
-  z-index: 80;
+  z-index: 82;
   inset: 0;
   display: block;
   width: 100vw;
@@ -67,7 +68,7 @@
 
 .gooey-gallery__track {
   position: absolute;
-  z-index: 82;
+  z-index: auto;
   inset: 0;
   overflow: hidden;
   cursor: grab;
@@ -80,6 +81,7 @@
 }
 
 .gooey-gallery__list {
+  position: relative;
   display: flex;
   width: max-content;
   min-width: 100%;
@@ -89,7 +91,6 @@
   margin: 0;
   padding: 8rem 10vw 4rem 15vw;
   list-style: none;
-  will-change: transform;
 }
 
 .gooey-gallery__item {

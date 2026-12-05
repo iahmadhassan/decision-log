@@ -528,7 +528,7 @@ export function GooeyHoverGallery() {
       const progress = Math.min(1, Math.max(0, -sectionRect.top / scrollableDistance));
       const maxHorizontalShift = Math.max(galleryList.scrollWidth - galleryTrack.clientWidth, 0);
 
-      galleryList.style.transform = `translate3d(${-progress * maxHorizontalShift}px, 0, 0)`;
+      galleryList.style.left = `${-progress * maxHorizontalShift}px`;
 
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${0.05 + progress * 0.95})`;

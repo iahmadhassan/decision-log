@@ -355,6 +355,13 @@ body[data-app-view="landing"] .decision-header {
 }
 
 @media (max-width: 600px) {
+  .decision-header {
+    top: 6px;
+    right: 6px;
+    left: 6px;
+    padding: 5px 6px;
+  }
+
   .decision-header-demo {
     min-height: 36px;
     padding: 0 12px;
@@ -363,6 +370,14 @@ body[data-app-view="landing"] .decision-header {
 
   .decision-menu-link {
     padding: 0 12px;
+  }
+
+  .decision-menu-link-title {
+    font-size: clamp(28px, 9vw, 42px);
+  }
+
+  .decision-menu-link-number {
+    font-size: 10px;
   }
 }
 

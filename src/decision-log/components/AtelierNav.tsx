@@ -3,8 +3,6 @@ import { useLenis } from "lenis/react";
 
 const links = [
   { type: "link", href: "#top", label: "Homepage" },
-  { type: "link", href: "#reasoning", label: "The reasoning" },
-  { type: "link", href: "#examples", label: "Examples" },
   { type: "link", href: "#/case-study", label: "Case study" },
   { type: "link", href: "#/prompts", label: "Prompts" },
   { type: "demo", label: "Try Demo" },

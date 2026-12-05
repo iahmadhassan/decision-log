@@ -90,7 +90,7 @@ export default function HomePage({ onTryDemo }: { onTryDemo?: () => void }) {
                     </p>
                 </div>
 
-                <div className='relative mx-2 flex min-h-[220px] h-[60vw] flex-col justify-end overflow-hidden py-5 text-background md:mx-[2.8vw] md:h-[30vw] md:min-h-[320px]'>
+                <div className='landing-hero relative mx-2 flex min-h-[220px] h-[60vw] flex-col justify-end overflow-hidden py-5 text-background md:mx-[2.8vw] md:h-[30vw] md:min-h-[320px]'>
                     <WebglImage
                         webglEnabled={webglEnabled}
                         src={`${BASE_PATH}/img-cover.webp`}
