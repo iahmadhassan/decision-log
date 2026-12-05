@@ -128,7 +128,7 @@ export default function HomePage() {
 
                     <div className='relative z-2 site-grid items-end px-0'>
                         <div className='hidden md:block col-start-4'>
-                            <p>atelier ui (v1)</p>
+                            <p>Decision Log</p>
                             <p>move your mouse around</p>
                         </div>
 
@@ -234,12 +234,12 @@ export default function HomePage() {
                         <p className='col-start-1 sm:col-start-4'>
                             code &amp; design by{' '}
                             <a
-                                href='https://jeremienallet.com'
+                                href='https://iahmadhassan.github.io'
                                 target='_blank'
                                 rel='noreferrer'
                                 className='pointer-events-auto hover:bg-foreground hover:text-background'
                             >
-                                jérémie nallet
+                                Ahmad Hassan
                             </a>
                         </p>
                     </div>

@@ -3,16 +3,22 @@
   position: relative;
   z-index: 0;
   isolation: isolate;
-  height: 94svh;
-  min-height: 680px;
-  max-height: 1000px;
-  margin: 0 0 10rem;
+  height: 220svh;
+  margin: 0 0 6rem;
   overflow: visible;
   color: var(--gooey-text);
   background: var(--color-background);
   transition:
     background-color 500ms ease,
     color 300ms ease;
+}
+
+.gooey-gallery__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
 }
 
 .gooey-gallery__canvas {
@@ -53,22 +59,17 @@
 
 .gooey-gallery[data-open="true"] .gooey-gallery__title,
 .gooey-gallery[data-open="true"] .gooey-gallery__caption,
-.gooey-gallery[data-open="true"] .gooey-gallery__progress,
-.gooey-gallery[data-open="true"] .gooey-gallery__credit {
+.gooey-gallery[data-open="true"] .gooey-gallery__figure::after,
+.gooey-gallery[data-open="true"] .gooey-gallery__progress {
   opacity: 0;
   pointer-events: none;
 }
 
 .gooey-gallery__track {
   position: absolute;
+  z-index: 82;
   inset: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-behavior: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  touch-action: pan-x pan-y;
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
   cursor: grab;
 }
 
@@ -76,10 +77,6 @@
 .gooey-gallery__track.is-dragging * {
   cursor: grabbing;
   user-select: none;
-}
-
-.gooey-gallery__track::-webkit-scrollbar {
-  display: none;
 }
 
 .gooey-gallery__list {
@@ -92,6 +89,7 @@
   margin: 0;
   padding: 8rem 10vw 4rem 15vw;
   list-style: none;
+  will-change: transform;
 }
 
 .gooey-gallery__item {
@@ -219,28 +217,6 @@
   will-change: transform;
 }
 
-.gooey-gallery__credit {
-  position: absolute;
-  z-index: 90;
-  right: 5vw;
-  bottom: 2rem;
-  margin: 0;
-  color: #000;
-  font-size: 0.9rem;
-  font-weight: 400;
-  line-height: 1.4;
-  text-align: right;
-  text-transform: none;
-  white-space: normal;
-  transition: opacity 400ms ease;
-}
-
-.gooey-gallery__credit a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 .gooey-gallery__backdrop {
   position: fixed;
   z-index: 79;
@@ -360,9 +336,13 @@
 
 @media (max-width: 767px) {
   .gooey-gallery {
-    height: 86svh;
-    min-height: 620px;
-    margin-bottom: 7rem;
+    height: 200svh;
+    margin-bottom: 5rem;
+  }
+
+  .gooey-gallery__sticky {
+    height: 100svh;
+    min-height: 560px;
   }
 
   .gooey-gallery__title {
@@ -396,13 +376,6 @@
     bottom: 3%;
     left: 8vw;
     width: 8rem;
-  }
-
-  .gooey-gallery__credit {
-    right: 8vw;
-    bottom: 2.4rem;
-    max-width: 55%;
-    font-size: 0.8rem;
   }
 
   .gooey-gallery__detail {

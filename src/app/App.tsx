@@ -43,6 +43,14 @@ function AppShell() {
 
   useEffect(() => {
     document.body.dataset.appView = documentRoute ?? view;
+    document.title =
+      documentRoute === "case-study"
+        ? "Case study | Decision Log"
+        : documentRoute === "prompts"
+          ? "Prompts I used | Decision Log"
+          : view === "demo"
+            ? "Demo | Decision Log"
+            : "Decision Log";
     window.requestAnimationFrame(() => {
       lenis?.resize();
     });

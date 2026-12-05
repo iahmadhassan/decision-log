@@ -145,7 +145,9 @@ function loadTexture(loader: THREE.TextureLoader, source: string) {
 
 export function GooeyHoverGallery() {
   const sectionRef = useRef<HTMLElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -154,11 +156,15 @@ export function GooeyHoverGallery() {
   const activeTileRef = useRef<GalleryTile | null>(null);
   const activeIndexRef = useRef<number | null>(null);
   const startRenderLoopRef = useRef<() => void>(() => {});
+  const syncScrollRef = useRef<() => void>(() => {});
+  const scheduleScrollRenderRef = useRef<() => void>(() => {});
   const previousBodyOverflowRef = useRef<string | null>(null);
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const suppressNextClickRef = useRef(false);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const lenis = useLenis();
+  const lenisRef = useRef(lenis);
+  lenisRef.current = lenis;
 
   const closeDetails = useCallback(() => {
     const activeTile = activeTileRef.current;
@@ -321,12 +327,22 @@ export function GooeyHoverGallery() {
     });
   }, []);
 
+  useLenis(() => {
+    syncScrollRef.current();
+    scheduleScrollRenderRef.current();
+  });
+
   useEffect(() => {
     const section = sectionRef.current;
+    const sticky = stickyRef.current;
     const track = trackRef.current;
+    const list = listRef.current;
     const canvas = canvasRef.current;
-    if (!section || !track || !canvas) return;
+    if (!section || !sticky || !track || !list || !canvas) return;
+    const gallerySection = section;
+    const gallerySticky = sticky;
     const galleryTrack = track;
+    const galleryList = list;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -501,12 +517,19 @@ export function GooeyHoverGallery() {
       tilesRef.current.forEach((tile) => {
         tile.uniforms.u_res.value.set(nextWidth, nextHeight);
       });
+      syncScrollPosition();
       startRenderLoop();
     }
 
-    function updateProgress() {
-      const maxScroll = Math.max(galleryTrack.scrollWidth - galleryTrack.clientWidth, 1);
-      const progress = galleryTrack.scrollLeft / maxScroll;
+    function syncScrollPosition() {
+      const sectionRect = gallerySection.getBoundingClientRect();
+      const stickyHeight = gallerySticky.offsetHeight || window.innerHeight;
+      const scrollableDistance = Math.max(gallerySection.offsetHeight - stickyHeight, 1);
+      const progress = Math.min(1, Math.max(0, -sectionRect.top / scrollableDistance));
+      const maxHorizontalShift = Math.max(galleryList.scrollWidth - galleryTrack.clientWidth, 0);
+
+      galleryList.style.transform = `translate3d(${-progress * maxHorizontalShift}px, 0, 0)`;
+
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${0.05 + progress * 0.95})`;
       }
@@ -516,28 +539,37 @@ export function GooeyHoverGallery() {
       }
     }
 
-    function onWheel(event: WheelEvent) {
-      if (!event.shiftKey || Math.abs(event.deltaY) === 0) return;
+    function onHorizontalWheel(event: WheelEvent) {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 1) {
+        return;
+      }
 
-      const maxScroll = galleryTrack.scrollWidth - galleryTrack.clientWidth;
-      if (maxScroll <= 0) return;
+      const activeLenis = lenisRef.current;
+      if (!activeLenis || activeTileRef.current) return;
+
+      const sectionRect = gallerySection.getBoundingClientRect();
+      const stickyHeight = gallerySticky.offsetHeight || window.innerHeight;
+      const scrollableDistance = Math.max(gallerySection.offsetHeight - stickyHeight, 1);
+      if (sectionRect.top > 0 || sectionRect.top < -scrollableDistance) return;
 
       event.preventDefault();
-      galleryTrack.scrollLeft += event.deltaY;
+      activeLenis.scrollTo(activeLenis.targetScroll + event.deltaX * 1.15, {
+        lerp: 0.14,
+      });
     }
 
     let isPointerDragging = false;
     let dragStartX = 0;
-    let dragStartScrollLeft = 0;
+    let dragStartScrollY = 0;
     let hasDragged = false;
 
     function onTrackPointerDown(event: PointerEvent) {
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      if (event.pointerType !== "mouse" || event.button !== 0 || activeTileRef.current) return;
       isPointerDragging = true;
       hasDragged = false;
       suppressNextClickRef.current = false;
       dragStartX = event.clientX;
-      dragStartScrollLeft = galleryTrack.scrollLeft;
+      dragStartScrollY = lenisRef.current?.targetScroll ?? window.scrollY;
     }
 
     function onWindowPointerMove(event: PointerEvent) {
@@ -549,7 +581,12 @@ export function GooeyHoverGallery() {
         galleryTrack.classList.add("is-dragging");
       }
       if (hasDragged) {
-        galleryTrack.scrollLeft = dragStartScrollLeft - deltaX;
+        const target = dragStartScrollY - deltaX;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(target, { lerp: 0.2 });
+        } else {
+          window.scrollTo({ top: target, behavior: "auto" });
+        }
       }
     }
 
@@ -599,12 +636,13 @@ export function GooeyHoverGallery() {
       }, 100);
     }
 
-    function onTrackScroll() {
-      updateProgress();
+    function onPageScroll() {
+      syncScrollPosition();
       scheduleScrollRender();
     }
 
     function animate() {
+      syncScrollPosition();
       timer.update();
       const delta = timer.getDelta();
 
@@ -688,27 +726,28 @@ export function GooeyHoverGallery() {
     observer.observe(section);
 
     const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(section);
-    galleryTrack.addEventListener("wheel", onWheel, { passive: false });
+    resizeObserver.observe(gallerySection);
+    resizeObserver.observe(galleryList);
+    gallerySection.addEventListener("wheel", onHorizontalWheel, { passive: false });
     galleryTrack.addEventListener("pointerdown", onTrackPointerDown);
-    galleryTrack.addEventListener("scroll", onTrackScroll, { passive: true });
-    window.addEventListener("scroll", scheduleScrollRender, { passive: true });
+    window.addEventListener("scroll", onPageScroll, { passive: true });
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
     window.addEventListener("pointerup", onWindowPointerUp);
     window.addEventListener("pointercancel", onWindowPointerUp);
     startRenderLoopRef.current = startRenderLoop;
-    updateProgress();
+    syncScrollRef.current = syncScrollPosition;
+    scheduleScrollRenderRef.current = scheduleScrollRender;
+    syncScrollPosition();
 
     return () => {
       isDisposed = true;
       observer.disconnect();
       resizeObserver.disconnect();
-      galleryTrack.removeEventListener("wheel", onWheel);
+      gallerySection.removeEventListener("wheel", onHorizontalWheel);
       galleryTrack.removeEventListener("pointerdown", onTrackPointerDown);
-      galleryTrack.removeEventListener("scroll", onTrackScroll);
-      window.removeEventListener("scroll", scheduleScrollRender);
+      window.removeEventListener("scroll", onPageScroll);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointermove", onWindowPointerMove);
@@ -717,6 +756,8 @@ export function GooeyHoverGallery() {
       galleryTrack.classList.remove("is-dragging");
       window.clearTimeout(scrollStopTimer);
       startRenderLoopRef.current = () => {};
+      syncScrollRef.current = () => {};
+      scheduleScrollRenderRef.current = () => {};
       isAnimationLoopRunning = false;
       renderer.setAnimationLoop(null);
       timer.dispose();
@@ -771,8 +812,21 @@ export function GooeyHoverGallery() {
     }
   }, [openIndex]);
 
-  function activateTileHover(index: number) {
+  function activateTileHover(index: number, scrollIntoFocus = false) {
     if (activeIndexRef.current !== null) return;
+
+    if (scrollIntoFocus && sectionRef.current && stickyRef.current) {
+      const sectionTop = window.scrollY + sectionRef.current.getBoundingClientRect().top;
+      const stickyHeight = stickyRef.current.offsetHeight || window.innerHeight;
+      const scrollableDistance = Math.max(sectionRef.current.offsetHeight - stickyHeight, 0);
+      const targetProgress = galleryItems.length > 1 ? index / (galleryItems.length - 1) : 0;
+      const targetScroll = sectionTop + targetProgress * scrollableDistance;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(targetScroll, { duration: 0.6 });
+      } else {
+        window.scrollTo({ top: targetScroll, behavior: "smooth" });
+      }
+    }
 
     const tile = tilesRef.current[index];
     if (!tile) return;
@@ -816,78 +870,64 @@ export function GooeyHoverGallery() {
       data-open={activeItem !== null}
       aria-labelledby="gooey-gallery-title"
     >
-      <canvas
-        ref={canvasRef}
-        className="gooey-gallery__canvas"
-        aria-hidden="true"
-      />
+      <div ref={stickyRef} className="gooey-gallery__sticky">
+        <canvas
+          ref={canvasRef}
+          className="gooey-gallery__canvas"
+          aria-hidden="true"
+        />
 
-      <h2 ref={titleRef} id="gooey-gallery-title" className="gooey-gallery__title">
-        What problem are <span>we addressing?</span>
-      </h2>
+        <h2 ref={titleRef} id="gooey-gallery-title" className="gooey-gallery__title">
+          What problem are <span>we addressing?</span>
+        </h2>
 
-      <div
-        ref={trackRef}
-        className="gooey-gallery__track"
-        data-lenis-prevent-horizontal
-        role="region"
-        aria-label="Decision Log problem gallery. Scroll horizontally to explore."
-      >
-        <ul className="gooey-gallery__list">
-          {galleryItems.map((item, index) => (
-            <li className="gooey-gallery__item" key={item.slug}>
-              <button
-                type="button"
-                className="gooey-gallery__tile"
-                aria-label={`See more about ${item.title}`}
-                onPointerEnter={(event) => onTilePointerEnter(index, event)}
-                onPointerLeave={() => onTilePointerLeave(index)}
-                onFocus={() => activateTileHover(index)}
-                onBlur={() => onTilePointerLeave(index)}
-                onClick={() => {
-                  if (suppressNextClickRef.current) return;
-                  openDetails(index);
-                }}
-              >
-                <figure className="gooey-gallery__figure">
-                  <img
-                    data-gallery-image={item.slug}
-                    className="gooey-gallery__image"
-                    src={item.base}
-                    alt=""
-                  />
-                </figure>
-                <span className="gooey-gallery__caption">
-                  <span className="gooey-gallery__caption-title">
-                    {item.firstLine}
-                    <span>{item.secondLine}</span>
-                  </span>
-                  <span className="gooey-gallery__cta">See more</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="gooey-gallery__progress" aria-hidden="true">
-        <span ref={progressRef} />
-      </div>
-
-      <p className="gooey-gallery__credit">
-        Gooey hover effect by{" "}
-        <a
-          href="https://tympanus.net/codrops/?p=43947"
-          target="_blank"
-          rel="noreferrer"
+        <div
+          ref={trackRef}
+          className="gooey-gallery__track"
+          role="region"
+          aria-label="Decision Log problem gallery. Scroll to explore."
         >
-          Arno Di Nunzio · Codrops
-        </a>
-        {" · Photos via "}
-        <a href="https://www.pexels.com/license/" target="_blank" rel="noreferrer">
-          Pexels
-        </a>
-      </p>
+          <ul ref={listRef} className="gooey-gallery__list">
+            {galleryItems.map((item, index) => (
+              <li className="gooey-gallery__item" key={item.slug}>
+                <button
+                  type="button"
+                  className="gooey-gallery__tile"
+                  aria-label={`See more about ${item.title}`}
+                  onPointerEnter={(event) => onTilePointerEnter(index, event)}
+                  onPointerLeave={() => onTilePointerLeave(index)}
+                  onFocus={() => activateTileHover(index, true)}
+                  onBlur={() => onTilePointerLeave(index)}
+                  onClick={() => {
+                    if (suppressNextClickRef.current) return;
+                    openDetails(index);
+                  }}
+                >
+                  <figure className="gooey-gallery__figure">
+                    <img
+                      data-gallery-image={item.slug}
+                      className="gooey-gallery__image"
+                      src={item.base}
+                      alt=""
+                    />
+                  </figure>
+                  <span className="gooey-gallery__caption">
+                    <span className="gooey-gallery__caption-title">
+                      {item.firstLine}
+                      <span>{item.secondLine}</span>
+                    </span>
+                    <span className="gooey-gallery__cta">See more</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="gooey-gallery__progress" aria-hidden="true">
+          <span ref={progressRef} />
+        </div>
+      </div>
 
       <div
         className={`gooey-gallery__backdrop${activeItem ? " is-visible" : ""}`}
@@ -896,6 +936,7 @@ export function GooeyHoverGallery() {
 
       <aside
         className={`gooey-gallery__detail${activeItem ? " is-visible" : ""}`}
+        data-lenis-prevent
         role="dialog"
         aria-modal={activeItem !== null}
         aria-hidden={activeItem === null}
