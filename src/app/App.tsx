@@ -61,7 +61,9 @@ function AppShell() {
 
   const navigateHome = useCallback(
     (href = "#top") => {
-      const target = ["#top", "#reasoning", "#examples"].includes(href) ? href : "#top";
+      const target = ["#top", "#reasoning", "#examples", "#pricing", "#connect"].includes(href)
+        ? href
+        : "#top";
       const wasLanding = documentRoute === null && view === "landing";
       setDocumentRoute(null);
       setView("landing");

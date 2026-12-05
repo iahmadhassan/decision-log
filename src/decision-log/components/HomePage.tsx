@@ -1,12 +1,11 @@
 'use client'
 
 import { motion, useScroll, useTransform } from 'motion/react'
+import { useLenis } from 'lenis/react'
 import { useRef } from 'react'
 import { BASE_PATH } from '../constants'
-import { useMouseCoords } from '../hooks/use-mouse-coords'
 import { useWebglEnabled } from '../hooks/use-webgl-enabled'
 import { FluidDistortion } from './fluid-distortion/fluid-distortion'
-import { LensMedia } from './lens-media/lens-media'
 import PlusIcon from './PlusIcon'
 import { TextRoll } from './text-roll/text-roll'
 import { WebglImage } from './webgl-image/webgl-image'
@@ -14,11 +13,29 @@ import { WebglText } from './webgl-text/webgl-text'
 import { GooeyHoverGallery } from './gooey-hover/GooeyHoverGallery'
 import { TrustedByCarousel } from './trusted-by/TrustedByCarousel'
 import { PricingSection } from './pricing/PricingSection'
+import { LetsConnectSection } from './lets-connect/LetsConnectSection'
+
+const FOOTER_SECTION_LINKS = [
+    { href: '#top', label: 'homepage' },
+    { href: '#reasoning', label: 'the reasoning' },
+    { href: '#examples', label: 'trusted by' },
+    { href: '#pricing', label: 'pricing' },
+    { href: '#connect', label: "let's connect" },
+]
 
 export default function HomePage({ onTryDemo }: { onTryDemo?: () => void }) {
     const footerRef = useRef<HTMLElement>(null)
     const webglEnabled = useWebglEnabled()
-    const mouseCoords = useMouseCoords()
+    const lenis = useLenis()
+
+    function scrollToSection(href: string) {
+        if (window.location.hash !== href) window.location.hash = href
+        if (lenis) {
+            lenis.scrollTo(href, { duration: 1.1, force: true })
+        } else {
+            document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth' })
+        }
+    }
 
     const { scrollYProgress } = useScroll({
         target: footerRef,
@@ -73,7 +90,7 @@ export default function HomePage({ onTryDemo }: { onTryDemo?: () => void }) {
                     </p>
                 </div>
 
-                <div className='relative mx-2 flex min-h-[220px] h-[60vw] flex-col justify-between overflow-hidden py-5 text-background md:mx-[2.8vw] md:h-[30vw] md:min-h-[320px]'>
+                <div className='relative mx-2 flex min-h-[220px] h-[60vw] flex-col justify-end overflow-hidden py-5 text-background md:mx-[2.8vw] md:h-[30vw] md:min-h-[320px]'>
                     <WebglImage
                         webglEnabled={webglEnabled}
                         src={`${BASE_PATH}/img-cover.webp`}
@@ -98,16 +115,6 @@ export default function HomePage({ onTryDemo }: { onTryDemo?: () => void }) {
                         >
                             ECISION LOG
                         </WebglText>
-                    </div>
-
-                    <div className='relative z-2 site-grid px-0'>
-                        <motion.p className='hidden md:block col-start-3 tabular-nums'>
-                            {mouseCoords}
-                        </motion.p>
-
-                        <p className='hidden md:block col-start-4 col-span-3'>
-                            scroll down( &nbsp;and&nbsp; )move your mouse.
-                        </p>
                     </div>
 
                     <div className='relative z-2 site-grid items-end px-0'>
@@ -155,7 +162,9 @@ export default function HomePage({ onTryDemo }: { onTryDemo?: () => void }) {
 
             <PricingSection onTryDemo={onTryDemo} />
 
-            <section className='relative z-1 pt-8 h-76 md:pt-12 md:h-120 flex flex-col justify-between bg-background'>
+            <LetsConnectSection onTryDemo={onTryDemo} />
+
+            <section className='relative z-1 flex flex-col justify-between gap-10 bg-background pt-6 pb-2 md:gap-14 md:pt-8 md:pb-3'>
                 <div className='site-grid'>
                     <PlusIcon className='col-start-3' />
                     <PlusIcon className='col-start-6 md:col-start-5 justify-self-end' />
@@ -170,34 +179,127 @@ export default function HomePage({ onTryDemo }: { onTryDemo?: () => void }) {
             </section>
 
             <footer ref={footerRef} className='overflow-hidden'>
-                <motion.div style={{ y }} className='relative py-5 min-h-[65vh] text-background'>
-                    <LensMedia
-                        size={0}
-                        softness={1.3}
-                        aberration={0.35}
-                        dispersion={6}
-                        refraction={0.38}
-                        smoothing={9.3}
-                        webglEnabled={webglEnabled}
-                        postProcessing={false}
-                        autoReflow
-                        type='video'
+                <motion.div
+                    style={{ y }}
+                    className='relative flex min-h-[65vh] flex-col justify-between px-2 py-7 text-background md:px-[2.8vw] md:py-10'
+                >
+                    <video
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload='metadata'
+                        aria-hidden='true'
                         src={`${BASE_PATH}/video-footer.mp4`}
-                        className='absolute inset-0 size-full object-cover object-bottom'
+                        className='pointer-events-none absolute inset-0 size-full object-cover object-bottom'
+                    />
+                    <div
+                        aria-hidden='true'
+                        className='pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-black/60'
                     />
 
-                    <div className='pointer-events-none relative site-grid'>
-                        <p className='col-start-1 sm:col-start-4'>
+                    <div className='site-grid relative z-1 mx-0 gap-y-8 px-0'>
+                        <div className='col-span-6 md:col-span-2'>
+                            <p className='text-[14px] font-bold tracking-[-0.02em]'>
+                                decision log
+                            </p>
+                            <p className='mt-2 max-w-[26ch] whitespace-normal font-normal normal-case leading-[1.45] text-[12px] text-background/75'>
+                                A calm record of reasons behind our product decisions.
+                            </p>
+                        </div>
+
+                        <nav aria-label='Footer sections' className='col-span-3 md:col-span-2'>
+                            <p className='mb-3 text-[11px] font-medium tracking-[0.04em] text-background/60'>
+                                sections
+                            </p>
+                            <ul className='flex flex-col gap-2'>
+                                {FOOTER_SECTION_LINKS.map((link) => (
+                                    <li key={link.href}>
+                                        <a
+                                            href={link.href}
+                                            onClick={(event) => {
+                                                event.preventDefault()
+                                                scrollToSection(link.href)
+                                            }}
+                                            className='inline-block text-[13px] font-bold tracking-[0.01em] text-background no-underline transition-opacity hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
+                                        >
+                                            {link.label}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+
+                        <nav aria-label='Footer resources' className='col-span-3 md:col-span-2'>
+                            <p className='mb-3 text-[11px] font-medium tracking-[0.04em] text-background/60'>
+                                explore
+                            </p>
+                            <ul className='flex flex-col gap-2'>
+                                <li>
+                                    <button
+                                        type='button'
+                                        onClick={() => onTryDemo?.()}
+                                        className='cursor-pointer border-0 bg-transparent p-0 font-inherit text-[13px] font-bold uppercase tracking-[0.01em] text-background hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
+                                    >
+                                        try live demo ↗
+                                    </button>
+                                </li>
+                                <li>
+                                    <a
+                                        href='#/case-study'
+                                        className='inline-block text-[13px] font-bold tracking-[0.01em] text-background no-underline hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
+                                    >
+                                        case study ↗
+                                    </a>
+                                </li>
+                                <li>
+                                    <a
+                                        href='#/prompts'
+                                        className='inline-block text-[13px] font-bold tracking-[0.01em] text-background no-underline hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
+                                    >
+                                        prompts ↗
+                                    </a>
+                                </li>
+                                <li>
+                                    <a
+                                        href='https://iahmadhassan.github.io'
+                                        target='_blank'
+                                        rel='noreferrer'
+                                        className='inline-block text-[13px] font-bold tracking-[0.01em] text-background no-underline hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
+                                    >
+                                        ahmad hassan ↗
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+
+                    <div className='relative z-1 mt-12 flex flex-col gap-2 border-t border-background/20 pt-4 text-[11px] font-medium tracking-[0.03em] text-background/80 sm:flex-row sm:items-center sm:justify-between'>
+                        <p>
                             code &amp; design by{' '}
                             <a
                                 href='https://iahmadhassan.github.io'
                                 target='_blank'
                                 rel='noreferrer'
-                                className='pointer-events-auto hover:bg-foreground hover:text-background'
+                                className='text-background no-underline hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
                             >
                                 Ahmad Hassan
                             </a>
                         </p>
+
+                        <div className='flex items-center gap-5'>
+                            <span>&copy;2026 decision log</span>
+                            <a
+                                href='#top'
+                                onClick={(event) => {
+                                    event.preventDefault()
+                                    scrollToSection('#top')
+                                }}
+                                className='text-background no-underline hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
+                            >
+                                back to top ↑
+                            </a>
+                        </div>
                     </div>
                 </motion.div>
             </footer>
