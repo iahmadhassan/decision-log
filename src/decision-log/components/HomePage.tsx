@@ -60,9 +60,15 @@ export default function HomePage() {
             <header id='top' className='mt-[86px]'>
                 <div className='site-grid mx-2 mb-5 px-0 text-[9px] font-medium leading-[1.25] tracking-[0.02em] text-[#6f685c] md:mx-[2.8vw] md:mb-4 md:text-[11px]'>
                     <p className='col-span-2 whitespace-normal'>
-                        decision log ↗
-                        <br />
-                        why we chose it
+                        <a
+                            href='#/case-study'
+                            aria-label='Read how I made Decision Log'
+                            className='text-inherit no-underline hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
+                        >
+                            decision log ↗
+                            <br />
+                            how I made it
+                        </a>
                     </p>
                     <p className='col-span-2 col-start-3 whitespace-normal'>
                         a record of reasons
