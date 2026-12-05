@@ -1,7 +1,7 @@
 .trusted-by {
   position: relative;
   width: 100%;
-  padding: 0.75rem 0 1.25rem;
+  padding: 0.75rem 0 1.75rem;
   background: var(--color-background);
   color: var(--color-foreground);
 }
@@ -88,7 +88,7 @@
 
 @media (max-width: 767px) {
   .trusted-by {
-    padding: 0.5rem 0 1rem;
+    padding: 0.5rem 0 1.25rem;
   }
 
   .trusted-by__viewport {

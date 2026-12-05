@@ -13,7 +13,6 @@ import { WebglImage } from './webgl-image/webgl-image'
 import { WebglText } from './webgl-text/webgl-text'
 import { GooeyHoverGallery } from './gooey-hover/GooeyHoverGallery'
 import { TrustedByCarousel } from './trusted-by/TrustedByCarousel'
-import { HowItWorksStroke } from './how-it-works/HowItWorksStroke'
 
 export default function HomePage() {
     const footerRef = useRef<HTMLElement>(null)
@@ -149,11 +148,9 @@ export default function HomePage() {
                 </div>
             </div>
 
-            <GooeyHoverGallery />
-
             <TrustedByCarousel />
 
-            <HowItWorksStroke />
+            <GooeyHoverGallery />
 
             <section className='relative z-1 pt-8 h-76 md:pt-12 md:h-120 flex flex-col justify-between bg-background'>
                 <div className='site-grid'>

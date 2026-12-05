@@ -71,7 +71,7 @@ body[data-app-view="prompts"]::after {
 }
 
 .case-study-article h2 {
-  margin: 64px 0 20px;
+  margin: 72px 0 20px;
   padding-bottom: 10px;
   border-bottom: 1px solid rgb(23 23 23 / 16%);
   font-size: clamp(22px, 3vw, 30px);
