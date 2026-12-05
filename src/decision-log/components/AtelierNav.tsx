@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
 
 const links = [
-  { href: "#top", label: "Homepage" },
-  { href: "#reasoning", label: "The reasoning" },
-  { href: "#examples", label: "Examples" },
-  { label: "About" },
-  { href: "#/case-study", label: "Case study" },
-  { href: "#/prompts", label: "Prompts" },
-  { label: "Contact" },
-];
+  { type: "link", href: "#top", label: "Homepage" },
+  { type: "link", href: "#reasoning", label: "The reasoning" },
+  { type: "link", href: "#examples", label: "Examples" },
+  { type: "link", href: "#/case-study", label: "Case study" },
+  { type: "link", href: "#/prompts", label: "Prompts" },
+  { type: "demo", label: "Try Demo" },
+] as const;
 
 export function AtelierNav({
   isLandingView,
@@ -114,8 +113,8 @@ export function AtelierNav({
         aria-hidden={!isOpen}
       >
         <nav aria-label="Main navigation" className="decision-menu-links">
-          {links.map(({ href, label }, index) => {
-            const isDocumentRoute = href === "#/case-study" || href === "#/prompts";
+          {links.map((link, index) => {
+            const { label } = link;
             const content = (
               <>
                 <span className="decision-menu-link-title-window">
@@ -129,26 +128,46 @@ export function AtelierNav({
               </>
             );
 
-            return href ? (
+            if (link.type === "demo") {
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  tabIndex={isOpen ? 0 : -1}
+                  onClick={() => {
+                    setIsOpen(false);
+                    onTryDemo();
+                  }}
+                  className="decision-menu-link"
+                >
+                  {content}
+                </button>
+              );
+            }
+
+            const isDocumentRoute = link.href === "#/case-study" || link.href === "#/prompts";
+            return (
               <a
                 key={label}
                 ref={index === 0 ? firstLinkRef : undefined}
-                href={href}
+                href={link.href}
                 tabIndex={isOpen ? 0 : -1}
                 onClick={(event) => {
                   setIsOpen(false);
                   if (!isDocumentRoute) {
                     event.preventDefault();
                     if (isLandingView) {
-                      if (window.location.hash !== href) window.location.hash = href;
+                      if (window.location.hash !== link.href) window.location.hash = link.href;
                       if (lenis) {
                         lenis.start();
-                        lenis.scrollTo(href, { duration: 1.1, force: true });
+                        lenis.scrollTo(link.href, { duration: 1.1, force: true });
                       } else {
-                        document.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth" });
+                        document
+                          .getElementById(link.href.slice(1))
+                          ?.scrollIntoView({ behavior: "smooth" });
                       }
                     } else {
-                      onNavigateHome(href);
+                      onNavigateHome(link.href);
                     }
                   }
                 }}
@@ -156,17 +175,6 @@ export function AtelierNav({
               >
                 {content}
               </a>
-            ) : (
-              <button
-                key={label}
-                type="button"
-                aria-disabled="true"
-                aria-label={`${label}, coming soon`}
-                tabIndex={isOpen ? 0 : -1}
-                className="decision-menu-link"
-              >
-                {content}
-              </button>
             );
           })}
         </nav>
