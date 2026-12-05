@@ -1,123 +1,161 @@
-# How I built Decision Log
+# How I made Decision Log
 
-Decision Log is a browser-based product prototype for capturing the reasoning behind team decisions: what was decided, why, when, and whether it still stands. The implementation brings a decision-record workflow together with an editorial landing page, a shader-driven image gallery, and a small analytics workspace.
+Decision Log is a browser-based prototype for keeping the reasons behind team decisions. Each record says what was decided, why, when, and whether it still stands. The aim is simple: make the thinking behind a choice easier to find when the same question comes up again.
 
-The interesting engineering problem is coordination. Navigation, form state, dialogs, smooth scrolling, DOM animation, and WebGL all run in one client application, so each part needs a clear owner and a predictable lifecycle.
+The project has three parts: an editorial landing page, a small workspace for creating and reviewing decisions, and supporting pages that explain the project.
 
-## Architecture at a glance
+## Design philosophy
+
+### Make the reason as visible as the result
+
+A decision is incomplete without its context. The workspace gives the choice, rationale, date, and status equal importance. Those fields also shape search, folders, and analytics, so the interface follows the way a team might revisit a decision.
+
+### Use a quiet visual language
+
+The landing page uses a paper-colored background, dark ink, a fine texture, and a compact grid. Large type sets the hierarchy; small labels carry supporting information. A script accent appears sparingly beside the main wordmark. The visual system is meant to feel like a considered record, not a generic software dashboard.
+
+### Let motion explain the interaction
+
+Motion is reserved for moments that benefit from it: revealing the page, responding to a pointer, moving through the gallery, or opening a record. It should support orientation rather than compete with the content. Reduced-motion preferences are respected where the gallery animates.
+
+### Keep important information in reach
+
+Navigation stays available across the site. The demo uses direct labels and familiar controls, and a selected decision opens as a paper-like record. The visual metaphor adds character without replacing readable text or usable controls.
+
+## System overview
+
+The app is a client-side React application. The app shell selects the landing page, demo workspace, or a document page. The workspace owns decision state; its lists, folders, and analytics are derived from that same state.
 
 ```mermaid
 flowchart TD
-  Browser --> Entry["main.tsx"]
-  Entry --> Scroll["SmoothScroll and AppShell"]
-  Scroll --> Nav["Site navigation"]
-  Scroll --> Surface{"Current surface"}
-  Surface -->|Landing| Home["HomePage"]
-  Surface -->|Demo| Workspace["DecisionWorkspace"]
-  Surface -->|Case study| Markdown["MarkdownPage"]
-  Surface -->|Prompts| Markdown
-  Home --> SharedCanvas["WebGLProvider and R3F media"]
-  Home --> Gallery["GooeyHoverGallery and custom shaders"]
-  Workspace --> Editor["DecisionEditor"]
-  Editor --> State["In-memory decision state"]
-  State --> Records["Search, filters, and records"]
-  State --> Folders["Active and inactive folders"]
-  Folders --> Paper["Decision Paper dialog"]
-  State --> Analytics["Status and monthly activity"]
-  Markdown --> Renderer["ReactMarkdown and GFM"]
-  Renderer --> Diagrams["Mermaid, loaded on demand"]
+  Browser --> Entry["App entry"]
+  Entry --> Shell["App shell"]
+  Shell --> Navigation["Shared navigation"]
+  Shell --> View{"Current view"}
+  View -->|Home| Landing["Landing page"]
+  View -->|Demo| Workspace["Decision workspace"]
+  View -->|Case study or prompts| Documents["Document pages"]
+  Landing --> Media["Shared media rendering"]
+  Landing --> Gallery["Interactive image gallery"]
+  Landing --> Connect["Pricing, contact, and demo actions"]
+  Workspace --> State["In-memory decision state"]
+  State --> Records["Searchable records"]
+  State --> Folders["Status folders"]
+  State --> Analytics["Decision totals and activity"]
+  Documents --> Markdown["Markdown content"]
+  Markdown --> Diagrams["Diagrams rendered when needed"]
 ```
 
-## A function-based, feature-oriented structure
+## App structure and navigation
 
-The application is built from React function components and hooks. The app shell owns navigation between the landing page, interactive demo, and document pages; each feature owns the state and effects that belong to it. Shared rendering and scrolling concerns are composed around the app rather than repeated in each page.
+`main.tsx` mounts the app. `App.tsx` coordinates the top-level view and navigation:
 
-The document pages use hash routes (`#/case-study` and `#/prompts`). This keeps them directly addressable without requiring server-side route rewrites. The landing page and demo are two views managed by the app shell; the demo is intentionally an in-app view rather than a separate URL route.
+- The landing page is the default view.
+- Try Demo switches to the workspace inside the app; it does not navigate to a separate page.
+- The case study and prompt archive use the `#/case-study` and `#/prompts` hash routes.
+- Document pages are loaded only when requested, keeping them separate from the initial landing view.
 
-```text
-src/
-├── app/
-│   ├── main.tsx                 React entry, fonts, and StrictMode
-│   ├── App.tsx                  App shell, navigation state, and page routing
-│   ├── CaseStudyPage.tsx        Case-study Markdown wrapper
-│   ├── PromptsPage.tsx          Prompt Markdown wrapper
-│   └── MarkdownPage.tsx         Shared Markdown, GFM, and Mermaid renderer
-├── content/
-│   ├── case-study.md            This architecture case study
-│   └── prompts.md               Editable prompt-page content
-├── decision-log/
-│   ├── components/
-│   │   ├── DecisionWorkspace.tsx
-│   │   ├── HomePage.tsx
-│   │   ├── gooey-hover/          Gallery component, styles, and GLSL shaders
-│   │   ├── webgl-provider/       Shared React Three Fiber render surface
-│   │   ├── lens-media/           Lens-distorted media
-│   │   └── smooth-scroll/        Lenis and Motion frame coordination
-│   ├── hooks/                    Browser and rendering hooks
-│   ├── lib/                      Shared media and object-fit math
-│   └── constants.ts              Base-path-aware public asset paths
-├── components/ui/                Reusable visual primitives, including folders
-└── shared/ui/                    Shared app UI, including the intro preloader
+The landing page, workspace, and document pages have distinct responsibilities. Shared navigation and scrolling are composed around them, while each feature keeps its own content and behavior.
 
-public/
-├── gooey-hover/                  Gallery textures
-├── images/                       Supporting static imagery
-├── img-cover.webp                Landing-page cover
-└── video-footer.mp4              Footer media
-```
+The landing page moves from the product introduction and context through the image gallery, plan information, contact details, and a final wordmark and footer. Navigation, pricing, and contact actions all lead to the same demo workspace. Customer, pricing, and service statements should be treated as concept content until they are supported by real evidence.
 
-## Decision capture and state flow
+## Decision records and data flow
 
-The workspace models a decision as a small typed record:
+Each decision has a small, typed shape:
 
 ```text
 Decision = {
-  id,
-  title,
-  rationale,
-  decidedAt,
+  id: string,
+  title: string,
+  rationale: string,
+  decidedAt: string,
   status: "active" | "inactive"
 }
 ```
 
-`DecisionEditor` normalizes and validates input before it reaches the workspace. Titles are limited to 140 characters, reasons to 2,000, search to 200, and dates must be real ISO calendar dates. New records receive a UUID; edits and status changes update the matching record without replacing unrelated entries.
+The capture form normalizes whitespace and Unicode, checks required fields, validates the calendar date and status, and enforces length limits. A valid record is added to or updates the workspace state.
 
 ```mermaid
 flowchart LR
-  Capture["What, why, when, status"] --> Validate["Normalize and validate"]
-  Validate --> State["DecisionWorkspace state"]
-  State --> Derived["Chronological order and status groups"]
-  Derived --> Folders["Active and inactive folders"]
-  Folders --> Select["Select a decision"]
-  Select --> Paper["Read or edit the decision paper"]
-  State --> Search["Search title and rationale"]
-  State --> Analytics["Status totals and six-month activity"]
+  Form["What, why, when, status"] --> Clean["Normalize and validate"]
+  Clean --> Save["Create or update record"]
+  Save --> State["One workspace state"]
+  State --> Folders["Active and inactive folders"]
+  State --> List["Search, filters, and ordering"]
+  State --> Metrics["Status totals and monthly activity"]
+  Folders --> Select["Select a record"]
+  List --> Select
+  Select --> Paper["Read or edit the paper"]
+  Paper --> Save
 ```
 
-The workspace derives its folders, filtered record list, counts, and monthly activity from the same state. The status folders and analytics stay in sync with the records; search and status filters are applied to the records view, while analytics summarize the full set. Selecting a folder item opens a native dialog containing the full record; editing from either the list or paper returns the user to the editor.
+The record list, folders, visible counts, and monthly activity are calculated from the same state. This avoids separate copies getting out of sync when a decision changes status or is edited. Search covers the title and rationale; status filters apply to the record list, while the analytics summarize all records.
 
-This is a front-end demo: decisions are held in React state and are cleared on refresh. There is no API, database, authentication, or cross-user synchronization in this build. Keeping that boundary explicit makes the interaction model testable without implying that a persistence layer already exists.
+Selecting a record opens a native dialog with its full details. The record can be edited from that view or from the list. The form reports invalid input instead of silently ignoring it.
 
-## Rendering and motion
+### Data boundary
 
-The landing page combines DOM content with several GPU-backed effects. `WebGLProvider` hosts the React Three Fiber canvas used by the media and text components. Its render loop is set to manual mode and advanced by a shared Motion frame driver, allowing mounted canvases to render in a coordinated phase. Portals separate the base scene, overlay content, and post-processing effects.
+This is a front-end demo. Records live in React state and disappear when the page is refreshed. There is no server, database, sign-in, permissions model, or sharing between people. The current record shape and UI boundaries make those possible future additions, but they are not implemented here.
 
-The gooey gallery has a separate Three.js renderer because its tiles use their own shader materials and per-tile textures. It maps vertical page progress to a horizontal gallery track, caps pixel ratio at 1.5, observes visibility and size, and stops its animation loop while idle. Hover, selection, and scroll restart rendering only when needed. Reduced-motion preferences shorten or remove the gallery transitions.
+## Rendering and animation
 
-`SmoothScroll` runs Lenis from Motion's frame scheduler instead of starting another independent animation clock. A `ResizeObserver` keeps its dimensions current as views and content change. This shared timing is important: scroll-linked DOM transforms, motion effects, and WebGL rendering should respond to the same frame rather than drift against one another.
+The landing page combines ordinary page content with WebGL effects for selected text and media. A shared rendering surface coordinates those effects. The gooey gallery uses a separate renderer for its tile images and shader transitions.
 
-## Content pages and diagrams
+Smooth scrolling and shared visual effects use a coordinated frame schedule rather than starting unrelated clocks. The gallery also watches its size and visibility and can pause when it has no active work. Public asset URLs account for the app's deployment base path.
 
-The case study and prompts are Markdown files under `src/content/`. `App.tsx` lazy-loads their page wrappers, while `MarkdownPage` provides the shared layout and GitHub-Flavored Markdown rendering. Mermaid is dynamically imported only when a Mermaid code fence is present. Diagram failures are reported in the page and the source is shown, so the content remains inspectable instead of disappearing.
+The image and text effects enhance the page but are not the only way to understand it: headings, links, controls, and decision content remain regular page elements. Motion can be reduced for visitors who request it.
 
-## Interaction and accessibility
+## Content pages
 
-- Forms use associated labels, native date/select controls, field limits, and announced validation errors.
-- Workspace views expose their active navigation state; result updates and save confirmations are announced to assistive technology.
-- Decision details use the native dialog element, with focus moved to the close action when opened.
-- The site menu traps keyboard focus while open and supports Escape to close.
-- Gallery motion checks `prefers-reduced-motion`.
+The case study and prompt archive are Markdown files under `src/content/`. Their page wrappers share one renderer for headings, links, tables, and code. Diagrams are rendered only when a document contains one; if a diagram cannot render, its source remains available to inspect.
 
-## Engineering trade-offs
+## Accessibility and reliability
 
-This project puts complexity where the product experience needs it: derived decision views, predictable component-owned state, lazy document routes, and synchronized interactive rendering. It does not yet solve server concerns such as durable storage, permissions, audit history, or simultaneous editing. A production data layer could replace the demo's in-memory state while preserving the record model and the UI boundaries around capture, browsing, and review.
+- Form fields have visible labels, native controls, character limits, and clear validation messages.
+- Navigation exposes its active state and supports keyboard use.
+- The menu can be closed with Escape and keeps keyboard focus inside while open.
+- Decision details use a native dialog with a clear close action.
+- Gallery motion responds to reduced-motion preferences.
+- Validation and build checks can be run with `npm run typecheck` and `npm run build`.
+
+## Project map
+
+```text
+src/
+├── app/
+│   ├── main.tsx                 App entry
+│   ├── App.tsx                  View selection and navigation
+│   ├── CaseStudyPage.tsx        Case-study page wrapper
+│   ├── PromptsPage.tsx          Prompt archive wrapper
+│   └── MarkdownPage.tsx         Shared document renderer
+├── content/
+│   ├── case-study.md            This document
+│   └── prompts.md               Prompt archive
+├── decision-log/
+│   ├── components/
+│   │   ├── HomePage.tsx
+│   │   ├── DecisionWorkspace.tsx
+│   │   ├── gooey-hover/         Gallery, styles, and shaders
+│   │   ├── webgl-provider/      Shared visual rendering surface
+│   │   ├── lens-media/          Media effects
+│   │   ├── trusted-by/          Logo carousel
+│   │   ├── pricing/             Plan information and demo actions
+│   │   ├── lets-connect/        Contact and workspace actions
+│   │   └── smooth-scroll/       Site-wide scroll coordination
+│   ├── hooks/                   Browser and rendering hooks
+│   ├── lib/                     Shared rendering calculations
+│   └── constants.ts             Deployment-aware asset paths
+└── shared/ui/                   Intro animation
+
+public/
+├── gooey-hover/                 Gallery images and textures
+├── images/                      Page texture
+├── img-cover.webp               Landing-page image
+└── video-footer.mp4             Footer video
+```
+
+## What comes next
+
+A production version would need durable storage, user access rules, and a history of changes. It would also need clear behavior when several people edit the same decision. These belong behind the current capture, browse, and review flows rather than being implied by this demo.
+
+Any customer, pricing, or service claims on the landing page should be backed by real evidence before the site is presented as a live product.
