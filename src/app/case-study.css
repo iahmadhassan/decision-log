@@ -4,7 +4,7 @@ body[data-app-view="case-study"]::after {
 
 .case-study-page {
   min-height: 100vh;
-  padding: 28px clamp(20px, 5vw, 72px) 96px;
+  padding: 96px clamp(20px, 5vw, 72px) 96px;
   color: #171717;
   font-family: var(--font-instrument-sans), sans-serif;
   font-size: 16px;

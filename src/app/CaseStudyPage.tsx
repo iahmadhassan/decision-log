@@ -104,11 +104,22 @@ const markdownComponents: Components = {
   },
 };
 
-export default function CaseStudyPage() {
+export default function CaseStudyPage({
+  onNavigateHome,
+}: {
+  onNavigateHome: (href?: string) => void;
+}) {
   return (
     <main className="case-study-page">
       <nav className="case-study-nav" aria-label="Case study navigation">
-        <a href="#/" className="case-study-home-link">
+        <a
+          href="#top"
+          className="case-study-home-link"
+          onClick={(event) => {
+            event.preventDefault();
+            onNavigateHome("#top");
+          }}
+        >
           <span aria-hidden="true">←</span> Decision Log
         </a>
         <span className="case-study-nav-label">Case study</span>

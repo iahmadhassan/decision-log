@@ -396,7 +396,7 @@ body[data-app-view="demo"] {
   column-gap: clamp(8px, 1.3vw, 18px);
   width: min(100%, 1240px);
   margin: 0 auto;
-  padding: 24px clamp(20px, 5vw, 64px) 56px;
+  padding: 88px clamp(20px, 5vw, 64px) 56px;
 }
 
 .decision-app-topbar,

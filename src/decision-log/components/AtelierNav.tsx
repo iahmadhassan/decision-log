@@ -9,7 +9,15 @@ const links = [
   { label: "Contact" },
 ];
 
-export function AtelierNav({ onTryDemo }: { onTryDemo: () => void }) {
+export function AtelierNav({
+  isLandingView,
+  onNavigateHome,
+  onTryDemo,
+}: {
+  isLandingView: boolean;
+  onNavigateHome: (href?: string) => void;
+  onTryDemo: () => void;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
@@ -121,7 +129,13 @@ export function AtelierNav({ onTryDemo }: { onTryDemo: () => void }) {
                 ref={index === 0 ? firstLinkRef : undefined}
                 href={href}
                 tabIndex={isOpen ? 0 : -1}
-                onClick={() => setIsOpen(false)}
+                onClick={(event) => {
+                  setIsOpen(false);
+                  if (!isLandingView && href !== "#/case-study") {
+                    event.preventDefault();
+                    onNavigateHome(href);
+                  }
+                }}
                 className="decision-menu-link"
               >
                 {content}
