@@ -1,0 +1,419 @@
+.gooey-gallery {
+  --gooey-text: #000;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  height: 94svh;
+  min-height: 680px;
+  max-height: 1000px;
+  margin: 0 0 10rem;
+  overflow: visible;
+  color: var(--gooey-text);
+  background: var(--color-background);
+  transition:
+    background-color 500ms ease,
+    color 300ms ease;
+}
+
+.gooey-gallery__canvas {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.gooey-gallery__title {
+  position: absolute;
+  z-index: 90;
+  top: clamp(6rem, 12%, 9rem);
+  left: 5vw;
+  margin: 0;
+  max-width: 90vw;
+  color: #000;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 4.5rem);
+  font-weight: 400;
+  letter-spacing: -0.07em;
+  line-height: 0.95;
+  opacity: 1;
+  text-transform: uppercase;
+  white-space: normal;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.gooey-gallery__title span {
+  display: block;
+  margin-left: 15%;
+}
+
+.gooey-gallery[data-open="true"] .gooey-gallery__title,
+.gooey-gallery[data-open="true"] .gooey-gallery__caption,
+.gooey-gallery[data-open="true"] .gooey-gallery__progress,
+.gooey-gallery[data-open="true"] .gooey-gallery__credit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gooey-gallery__track {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+
+.gooey-gallery__track::-webkit-scrollbar {
+  display: none;
+}
+
+.gooey-gallery__list {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  align-items: center;
+  gap: 15vw;
+  margin: 0;
+  padding: 8rem 10vw 4rem 15vw;
+  list-style: none;
+}
+
+.gooey-gallery__item {
+  flex: 0 0 auto;
+  width: min(40vmin, 420px);
+  min-width: 250px;
+}
+
+.gooey-gallery__tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gooey-gallery__tile:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 7px;
+}
+
+.gooey-gallery__figure {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 0.7333;
+}
+
+.gooey-gallery__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: opacity 300ms ease;
+}
+
+.gooey-gallery__image.is-webgl-ready {
+  opacity: 0;
+}
+
+.gooey-gallery__caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  padding: 1rem 0.75rem;
+  color: #000;
+  background: var(--color-background);
+  transition:
+    color 300ms ease,
+    opacity 400ms ease;
+  pointer-events: none;
+}
+
+.gooey-gallery__caption-title {
+  display: block;
+  margin-left: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 3vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gooey-gallery__caption-title > span {
+  display: block;
+  margin-left: 8%;
+}
+
+.gooey-gallery__cta {
+  display: inline-block;
+  margin-top: 1rem;
+  margin-left: 8%;
+  border-bottom: 1px solid currentColor;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.gooey-gallery__progress {
+  position: absolute;
+  z-index: 90;
+  bottom: 5%;
+  left: calc(50% - 6.5rem);
+  width: 13rem;
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 20%);
+  transition: opacity 400ms ease;
+}
+
+.gooey-gallery__progress span {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  background: currentColor;
+  transform: scaleX(0.05);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.gooey-gallery__credit {
+  position: absolute;
+  z-index: 90;
+  right: 5vw;
+  bottom: 2rem;
+  margin: 0;
+  color: #000;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: right;
+  text-transform: none;
+  white-space: normal;
+  transition: opacity 400ms ease;
+}
+
+.gooey-gallery__credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.gooey-gallery__backdrop {
+  position: fixed;
+  z-index: 79;
+  inset: 0;
+  background-color: var(--color-background);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 500ms ease,
+    visibility 500ms;
+  pointer-events: none;
+}
+
+.gooey-gallery__backdrop.is-visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+.gooey-gallery__detail {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: start;
+  overflow-y: auto;
+  padding: clamp(7rem, 12vh, 9rem) 10vw 5vh;
+  overscroll-behavior: contain;
+  color: #000;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 450ms ease,
+    visibility 0s linear 450ms;
+  pointer-events: none;
+}
+
+.gooey-gallery__detail.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 450ms ease,
+    visibility 0s;
+  pointer-events: auto;
+}
+
+.gooey-gallery__close {
+  position: absolute;
+  top: clamp(6rem, 10vh, 9rem);
+  right: 5vw;
+  display: grid;
+  width: 6rem;
+  height: 6rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gooey-gallery__close:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.gooey-gallery__close svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gooey-gallery__close svg circle,
+.gooey-gallery__close svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.gooey-gallery__close-ring {
+  stroke-dasharray: 1 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gooey-gallery-rotate 40s linear infinite;
+}
+
+.gooey-gallery__detail-content {
+  grid-column: 1;
+  max-width: 35vw;
+  text-transform: none;
+  white-space: normal;
+}
+
+.gooey-gallery__detail-content h3 {
+  margin: 0 0 3rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(4rem, 8vw, 8rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.gooey-gallery__detail-content p {
+  margin: 0 0 1.6rem;
+  font-size: clamp(1.15rem, 1.35vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1.75;
+  opacity: 0.75;
+}
+
+@keyframes gooey-gallery-rotate {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (max-width: 767px) {
+  .gooey-gallery {
+    height: 86svh;
+    min-height: 620px;
+    margin-bottom: 7rem;
+  }
+
+  .gooey-gallery__title {
+    top: clamp(6rem, 12%, 9rem);
+  }
+
+  .gooey-gallery__list {
+    gap: 12vw;
+    padding: 8rem 9vw 5rem;
+  }
+
+  .gooey-gallery__item {
+    width: 68vw;
+    min-width: 0;
+  }
+
+  .gooey-gallery__caption {
+    padding: 0.65rem;
+  }
+
+  .gooey-gallery__caption-title {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+  }
+
+  .gooey-gallery__cta {
+    margin-top: 0.75rem;
+  }
+
+  .gooey-gallery__progress {
+    bottom: 3%;
+    left: 8vw;
+    width: 8rem;
+  }
+
+  .gooey-gallery__credit {
+    right: 8vw;
+    bottom: 2.4rem;
+    max-width: 55%;
+    font-size: 0.8rem;
+  }
+
+  .gooey-gallery__detail {
+    display: block;
+    overflow-y: auto;
+    padding: 56svh 8vw 5rem;
+  }
+
+  .gooey-gallery__close {
+    top: 5.5rem;
+    right: 5vw;
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .gooey-gallery__detail-content {
+    max-width: none;
+  }
+
+  .gooey-gallery__detail-content h3 {
+    margin-bottom: 2rem;
+    font-size: clamp(3.8rem, 14vw, 6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gooey-gallery,
+  .gooey-gallery__image,
+  .gooey-gallery__backdrop,
+  .gooey-gallery__detail {
+    transition-duration: 0.01ms;
+  }
+
+  .gooey-gallery__close-ring {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}
