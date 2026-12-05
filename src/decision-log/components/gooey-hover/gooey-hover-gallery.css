@@ -60,7 +60,6 @@
 
 .gooey-gallery__track {
   position: absolute;
-  z-index: 1;
   inset: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -132,6 +131,7 @@
 
 .gooey-gallery__caption {
   position: absolute;
+  z-index: 85;
   right: 0;
   bottom: 0;
   left: 0;

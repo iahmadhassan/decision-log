@@ -7,12 +7,29 @@ import { useMouseCoords } from '../hooks/use-mouse-coords'
 import { useWebglEnabled } from '../hooks/use-webgl-enabled'
 import { FluidDistortion } from './fluid-distortion/fluid-distortion'
 import { LensMedia } from './lens-media/lens-media'
+import { LiquidMedia } from './liquid-media/liquid-media'
 import PlusIcon from './PlusIcon'
+import { PixelMedia } from './pixel-media/pixel-media'
 import { TextRoll } from './text-roll/text-roll'
 import { WebglImage } from './webgl-image/webgl-image'
 import { WebglText } from './webgl-text/webgl-text'
 import { GooeyHoverGallery } from './gooey-hover/GooeyHoverGallery'
-import { ScrollPerspectives } from './scroll-perspectives/ScrollPerspectives'
+
+const images = [
+    {
+        src: `${BASE_PATH}/img-1.webp`,
+        Media: LiquidMedia,
+        title: 'liquid media',
+        slug: 'liquid-media',
+    },
+    {
+        src: `${BASE_PATH}/img-2.webp`,
+        Media: PixelMedia,
+        title: 'pixel media',
+        slug: 'pixel-media',
+    },
+    { src: `${BASE_PATH}/img-3.webp`, Media: LensMedia, title: 'lens media', slug: 'lens-media' },
+]
 
 export default function HomePage() {
     const footerRef = useRef<HTMLElement>(null)
@@ -41,7 +58,7 @@ export default function HomePage() {
                 />
             )}
 
-            <header id='top' className='mt-[86px]'>
+            <header id='top' className='pt-[86px]'>
                 <div className='site-grid mx-2 mb-5 px-0 text-[9px] font-medium leading-[1.25] tracking-[0.02em] text-[#6f685c] md:mx-[2.8vw] md:mb-4 md:text-[11px]'>
                     <p className='col-span-2 whitespace-normal'>
                         <a
@@ -144,7 +161,37 @@ export default function HomePage() {
 
             <GooeyHoverGallery />
 
-            <ScrollPerspectives />
+            <section className='site-grid'>
+                <p>
+                    example( &nbsp;<span className='text-foreground-light'>three perspectives</span>
+                    &nbsp; )
+                </p>
+
+                {images.map(({ src, Media, title, slug }, i) => (
+                    <a
+                        key={src}
+                        id={i === 0 ? 'examples' : undefined}
+                        href={`https://www.atelier-ui.com/en/docs/components/cursor/${slug}`}
+                        target='_blank'
+                        rel='noreferrer'
+                        className='group block col-span-6 md:col-span-2'
+                    >
+                        <Media
+                            webglEnabled={webglEnabled}
+                            src={src}
+                            alt=''
+                            postProcessing={false}
+                            className='w-full'
+                        />
+                        <p className='group-hover:bg-foreground group-hover:text-background'>
+                            <span className='text-foreground-light group-hover:text-background'>
+                                image {i + 1}
+                            </span>
+                            &nbsp; {title}
+                        </p>
+                    </a>
+                ))}
+            </section>
 
             <section className='relative z-1 pt-10 h-90 md:pt-20 md:h-180 flex flex-col justify-between bg-background'>
                 <div className='site-grid'>

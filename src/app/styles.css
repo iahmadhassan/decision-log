@@ -88,6 +88,10 @@ body[data-app-view="demo"] {
   pointer-events: none;
 }
 
+body[data-app-view="landing"] .decision-header {
+  position: absolute;
+}
+
 .decision-menu-trigger,
 .decision-header-actions {
   pointer-events: auto;

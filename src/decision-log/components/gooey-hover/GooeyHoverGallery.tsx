@@ -502,7 +502,8 @@ export function GooeyHoverGallery() {
         progressRef.current.style.transform = `scaleX(${0.05 + progress * 0.95})`;
       }
       if (titleRef.current) {
-        titleRef.current.style.transform = `translate3d(${-progress * 100}px, 0, 0)`;
+        const maxTitleShift = Math.min(24, Math.max(window.innerWidth * 0.05 - 8, 0));
+        titleRef.current.style.transform = `translate3d(${-progress * maxTitleShift}px, 0, 0)`;
       }
     }
 
