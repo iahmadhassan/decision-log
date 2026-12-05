@@ -1,4 +1,5 @@
-body[data-app-view="case-study"]::after {
+body[data-app-view="case-study"]::after,
+body[data-app-view="prompts"]::after {
   display: none;
 }
 

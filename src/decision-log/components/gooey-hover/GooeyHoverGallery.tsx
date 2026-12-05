@@ -8,6 +8,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { useLenis } from "lenis/react";
 import { BASE_PATH } from "../../constants";
 import gooeyShader from "./shaders/gooeyShader.glsl?raw";
 import revealShader from "./shaders/revealShader.glsl?raw";
@@ -152,9 +153,12 @@ export function GooeyHoverGallery() {
   const tilesRef = useRef<GalleryTile[]>([]);
   const activeTileRef = useRef<GalleryTile | null>(null);
   const activeIndexRef = useRef<number | null>(null);
+  const startRenderLoopRef = useRef<() => void>(() => {});
   const previousBodyOverflowRef = useRef<string | null>(null);
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
+  const suppressNextClickRef = useRef(false);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const lenis = useLenis();
 
   const closeDetails = useCallback(() => {
     const activeTile = activeTileRef.current;
@@ -237,6 +241,7 @@ export function GooeyHoverGallery() {
       activeTileRef.current = activeTile ?? null;
     }
 
+    startRenderLoopRef.current();
     if (!activeTile) return;
 
     const imageBounds = activeTile.image.getBoundingClientRect();
@@ -337,7 +342,10 @@ export function GooeyHoverGallery() {
 
     let isDisposed = false;
     let isInView = false;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    let isScrolling = false;
+    let isAnimationLoopRunning = false;
+    let scrollStopTimer = 0;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     const width = window.innerWidth;
     const height = window.innerHeight;
     const prefersReducedMotion = window.matchMedia(
@@ -364,7 +372,6 @@ export function GooeyHoverGallery() {
       waveShader,
       revealShader,
     ].map(compileFragmentShader);
-    let previousScrollProgress = 0;
     let loadedTextures: THREE.Texture[] = [];
 
     renderer.setPixelRatio(pixelRatio);
@@ -476,13 +483,14 @@ export function GooeyHoverGallery() {
             openDetails(index);
           }
         });
+        startRenderLoop();
       },
     );
 
     function resize() {
       const nextWidth = window.innerWidth;
       const nextHeight = window.innerHeight;
-      const nextPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const nextPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.setPixelRatio(nextPixelRatio);
       renderer.setSize(nextWidth, nextHeight);
       camera.aspect = nextWidth / nextHeight;
@@ -493,6 +501,7 @@ export function GooeyHoverGallery() {
       tilesRef.current.forEach((tile) => {
         tile.uniforms.u_res.value.set(nextWidth, nextHeight);
       });
+      startRenderLoop();
     }
 
     function updateProgress() {
@@ -508,14 +517,50 @@ export function GooeyHoverGallery() {
     }
 
     function onWheel(event: WheelEvent) {
-      const maxScroll = galleryTrack.scrollWidth - galleryTrack.clientWidth;
-      if (maxScroll <= 0 || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (!event.shiftKey || Math.abs(event.deltaY) === 0) return;
 
-      const atStart = galleryTrack.scrollLeft <= 0;
-      const atEnd = galleryTrack.scrollLeft >= maxScroll - 1;
-      if ((event.deltaY < 0 && !atStart) || (event.deltaY > 0 && !atEnd)) {
-        event.preventDefault();
-        galleryTrack.scrollLeft += event.deltaY;
+      const maxScroll = galleryTrack.scrollWidth - galleryTrack.clientWidth;
+      if (maxScroll <= 0) return;
+
+      event.preventDefault();
+      galleryTrack.scrollLeft += event.deltaY;
+    }
+
+    let isPointerDragging = false;
+    let dragStartX = 0;
+    let dragStartScrollLeft = 0;
+    let hasDragged = false;
+
+    function onTrackPointerDown(event: PointerEvent) {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      isPointerDragging = true;
+      hasDragged = false;
+      suppressNextClickRef.current = false;
+      dragStartX = event.clientX;
+      dragStartScrollLeft = galleryTrack.scrollLeft;
+    }
+
+    function onWindowPointerMove(event: PointerEvent) {
+      if (!isPointerDragging) return;
+      const deltaX = event.clientX - dragStartX;
+      if (!hasDragged && Math.abs(deltaX) > 6) {
+        hasDragged = true;
+        suppressNextClickRef.current = true;
+        galleryTrack.classList.add("is-dragging");
+      }
+      if (hasDragged) {
+        galleryTrack.scrollLeft = dragStartScrollLeft - deltaX;
+      }
+    }
+
+    function onWindowPointerUp() {
+      if (!isPointerDragging) return;
+      isPointerDragging = false;
+      galleryTrack.classList.remove("is-dragging");
+      if (hasDragged) {
+        window.setTimeout(() => {
+          suppressNextClickRef.current = false;
+        }, 0);
       }
     }
 
@@ -523,19 +568,61 @@ export function GooeyHoverGallery() {
       mouse.set(event.clientX, event.clientY);
     }
 
+    function stopRenderLoopIfIdle() {
+      if (
+        isScrolling ||
+        activeTileRef.current ||
+        tilesRef.current.some((tile) => tile.isHovering)
+      ) {
+        return;
+      }
+
+      isAnimationLoopRunning = false;
+      renderer.setAnimationLoop(null);
+    }
+
+    function startRenderLoop() {
+      if (isDisposed || (!isInView && !activeTileRef.current)) return;
+      if (!isAnimationLoopRunning) {
+        timer.reset();
+        isAnimationLoopRunning = true;
+      }
+      renderer.setAnimationLoop(animate);
+    }
+
+    function scheduleScrollRender() {
+      isScrolling = true;
+      startRenderLoop();
+      window.clearTimeout(scrollStopTimer);
+      scrollStopTimer = window.setTimeout(() => {
+        isScrolling = false;
+      }, 100);
+    }
+
+    function onTrackScroll() {
+      updateProgress();
+      scheduleScrollRender();
+    }
+
     function animate() {
       timer.update();
       const delta = timer.getDelta();
-      const currentScrollProgress =
-        galleryTrack.scrollLeft /
-        Math.max(galleryTrack.scrollWidth - galleryTrack.clientWidth, 1);
-      const scrollDelta = Math.abs((currentScrollProgress - previousScrollProgress) * 2000);
-      previousScrollProgress = currentScrollProgress;
 
       tilesRef.current.forEach((tile) => {
-        tile.uniforms.u_mouse.value.copy(mouse);
         if (tile !== activeTileRef.current) {
           const bounds = tile.image.getBoundingClientRect();
+          if (
+            bounds.right <= 0 ||
+            bounds.left >= window.innerWidth ||
+            bounds.bottom <= 0 ||
+            bounds.top >= window.innerHeight
+          ) {
+            tile.mesh.visible = false;
+            return;
+          }
+
+          tile.mesh.visible = true;
+          tile.uniforms.u_mouse.value.copy(mouse);
           tile.size.set(bounds.width, bounds.height);
           tile.uniforms.u_ratio.value.copy(
             getCoverRatio(tile.size, getTextureImageSize(tile.uniforms.u_map.value)),
@@ -548,12 +635,9 @@ export function GooeyHoverGallery() {
             -bounds.top + window.innerHeight / 2 - bounds.height / 2,
             0,
           );
-          const scaleReduction = Math.min(scrollDelta, Math.min(bounds.width, bounds.height) * 0.95);
-          tile.mesh.scale.set(
-            Math.max(bounds.width - scaleReduction, 0.01),
-            Math.max(bounds.height - scaleReduction, 0.01),
-            1,
-          );
+          tile.mesh.scale.set(bounds.width, bounds.height, 1);
+        } else {
+          tile.uniforms.u_mouse.value.copy(mouse);
         }
 
         if (
@@ -582,26 +666,39 @@ export function GooeyHoverGallery() {
           renderer.render(scene, camera);
           renderer.setScissorTest(false);
         }
+        stopRenderLoopIfIdle();
         return;
       }
 
       renderer.setScissorTest(false);
       renderer.clear();
       renderer.render(scene, camera);
+      stopRenderLoopIfIdle();
     }
 
     const observer = new IntersectionObserver(([entry]) => {
       isInView = entry.isIntersecting;
-      renderer.setAnimationLoop(isInView || activeTileRef.current ? animate : null);
+      if (isInView || activeTileRef.current) {
+        startRenderLoop();
+      } else {
+        isAnimationLoopRunning = false;
+        renderer.setAnimationLoop(null);
+      }
     });
     observer.observe(section);
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(section);
     galleryTrack.addEventListener("wheel", onWheel, { passive: false });
-    galleryTrack.addEventListener("scroll", updateProgress, { passive: true });
+    galleryTrack.addEventListener("pointerdown", onTrackPointerDown);
+    galleryTrack.addEventListener("scroll", onTrackScroll, { passive: true });
+    window.addEventListener("scroll", scheduleScrollRender, { passive: true });
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+    startRenderLoopRef.current = startRenderLoop;
     updateProgress();
 
     return () => {
@@ -609,9 +706,18 @@ export function GooeyHoverGallery() {
       observer.disconnect();
       resizeObserver.disconnect();
       galleryTrack.removeEventListener("wheel", onWheel);
-      galleryTrack.removeEventListener("scroll", updateProgress);
+      galleryTrack.removeEventListener("pointerdown", onTrackPointerDown);
+      galleryTrack.removeEventListener("scroll", onTrackScroll);
+      window.removeEventListener("scroll", scheduleScrollRender);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+      galleryTrack.classList.remove("is-dragging");
+      window.clearTimeout(scrollStopTimer);
+      startRenderLoopRef.current = () => {};
+      isAnimationLoopRunning = false;
       renderer.setAnimationLoop(null);
       timer.dispose();
       tilesRef.current.forEach((tile) => {
@@ -637,6 +743,7 @@ export function GooeyHoverGallery() {
 
   useEffect(() => {
     if (openIndex !== null) {
+      lenis?.stop();
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.key === "Escape") {
           closeDetails();
@@ -648,6 +755,7 @@ export function GooeyHoverGallery() {
       document.addEventListener("keydown", onKeyDown);
       return () => {
         document.removeEventListener("keydown", onKeyDown);
+        lenis?.start();
       };
     }
 
@@ -655,7 +763,7 @@ export function GooeyHoverGallery() {
       returnFocusRef.current.focus();
       returnFocusRef.current = null;
     }
-  }, [closeDetails, openIndex]);
+  }, [closeDetails, openIndex, lenis]);
 
   useLayoutEffect(() => {
     if (openIndex !== null) {
@@ -671,6 +779,7 @@ export function GooeyHoverGallery() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     tile.isHovering = !reduceMotion;
+    startRenderLoopRef.current();
     gsap.to(tile.uniforms.u_progressHover, {
       value: 1,
       duration: reduceMotion ? 0 : animationDurations[index],
@@ -720,7 +829,7 @@ export function GooeyHoverGallery() {
       <div
         ref={trackRef}
         className="gooey-gallery__track"
-        data-lenis-prevent
+        data-lenis-prevent-horizontal
         role="region"
         aria-label="Decision Log problem gallery. Scroll horizontally to explore."
       >
@@ -735,7 +844,10 @@ export function GooeyHoverGallery() {
                 onPointerLeave={() => onTilePointerLeave(index)}
                 onFocus={() => activateTileHover(index)}
                 onBlur={() => onTilePointerLeave(index)}
-                onClick={() => openDetails(index)}
+                onClick={() => {
+                  if (suppressNextClickRef.current) return;
+                  openDetails(index);
+                }}
               >
                 <figure className="gooey-gallery__figure">
                   <img
@@ -772,8 +884,8 @@ export function GooeyHoverGallery() {
           Arno Di Nunzio · Codrops
         </a>
         {" · Photos via "}
-        <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">
-          Unsplash
+        <a href="https://www.pexels.com/license/" target="_blank" rel="noreferrer">
+          Pexels
         </a>
       </p>
 

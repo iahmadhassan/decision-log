@@ -11,7 +11,7 @@ type SmoothScrollProps = {
 }
 
 /**
- * Smooth scroll for the whole page (for now).
+ * Smooth scroll for the entire site.
  *
  * Motion is the clock: scroll, animations, and WebGL usually each run on
  * their own loop, and can fall out of sync. This provider runs them on a
@@ -35,7 +35,20 @@ export function SmoothScroll({ children, options }: SmoothScrollProps) {
     }, [])
 
     return (
-        <ReactLenis root ref={lenisRef} options={{ syncTouch: true, ...options, autoRaf: false }}>
+        <ReactLenis
+            root
+            ref={lenisRef}
+            options={{
+                lerp: 0.1,
+                smoothWheel: true,
+                syncTouch: true,
+                wheelMultiplier: 1.15,
+                touchMultiplier: 1.1,
+                allowNestedScroll: "smooth",
+                ...options,
+                autoRaf: false,
+            }}
+        >
             {children}
         </ReactLenis>
     )

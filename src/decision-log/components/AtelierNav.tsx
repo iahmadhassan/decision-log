@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLenis } from "lenis/react";
 
 const links = [
   { href: "#top", label: "Homepage" },
@@ -6,6 +7,7 @@ const links = [
   { href: "#examples", label: "Examples" },
   { label: "About" },
   { href: "#/case-study", label: "Case study" },
+  { href: "#/prompts", label: "Prompts" },
   { label: "Contact" },
 ];
 
@@ -19,6 +21,7 @@ export function AtelierNav({
   onTryDemo: () => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const lenis = useLenis();
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -35,6 +38,7 @@ export function AtelierNav({
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    lenis?.stop();
     wasOpen.current = true;
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -65,9 +69,10 @@ export function AtelierNav({
 
     return () => {
       document.body.style.overflow = previousOverflow;
+      lenis?.start();
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, lenis]);
 
   return (
     <>
@@ -110,6 +115,7 @@ export function AtelierNav({
       >
         <nav aria-label="Main navigation" className="decision-menu-links">
           {links.map(({ href, label }, index) => {
+            const isDocumentRoute = href === "#/case-study" || href === "#/prompts";
             const content = (
               <>
                 <span className="decision-menu-link-title-window">
@@ -131,9 +137,19 @@ export function AtelierNav({
                 tabIndex={isOpen ? 0 : -1}
                 onClick={(event) => {
                   setIsOpen(false);
-                  if (!isLandingView && href !== "#/case-study") {
+                  if (!isDocumentRoute) {
                     event.preventDefault();
-                    onNavigateHome(href);
+                    if (isLandingView) {
+                      if (window.location.hash !== href) window.location.hash = href;
+                      if (lenis) {
+                        lenis.start();
+                        lenis.scrollTo(href, { duration: 1.1, force: true });
+                      } else {
+                        document.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth" });
+                      }
+                    } else {
+                      onNavigateHome(href);
+                    }
                   }
                 }}
                 className="decision-menu-link"

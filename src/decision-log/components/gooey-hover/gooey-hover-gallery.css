@@ -27,18 +27,19 @@
 
 .gooey-gallery__title {
   position: absolute;
-  z-index: 90;
+  z-index: 79;
   top: clamp(6rem, 12%, 9rem);
   left: 5vw;
   margin: 0;
   max-width: 90vw;
   color: #000;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2rem, 4vw, 4.5rem);
+  font-size: clamp(5rem, 11vw, 11rem);
   font-weight: 400;
-  letter-spacing: -0.07em;
-  line-height: 0.95;
-  opacity: 1;
+  letter-spacing: -0.08em;
+  line-height: 0.82;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
   text-transform: uppercase;
   white-space: normal;
   will-change: transform;
@@ -63,9 +64,18 @@
   inset: 0;
   overflow-x: auto;
   overflow-y: hidden;
+  scroll-behavior: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+}
+
+.gooey-gallery__track.is-dragging,
+.gooey-gallery__track.is-dragging * {
+  cursor: grabbing;
+  user-select: none;
 }
 
 .gooey-gallery__track::-webkit-scrollbar {
@@ -112,6 +122,19 @@
   width: 100%;
   margin: 0;
   aspect-ratio: 0.7333;
+}
+
+.gooey-gallery__figure::after {
+  position: absolute;
+  z-index: 81;
+  inset: 0;
+  background-color: rgb(23 17 12 / 18%);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  background-size: auto, 180px 180px;
+  content: "";
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .gooey-gallery__image {
@@ -344,6 +367,7 @@
 
   .gooey-gallery__title {
     top: clamp(6rem, 12%, 9rem);
+    font-size: clamp(3rem, 12vw, 4.75rem);
   }
 
   .gooey-gallery__list {

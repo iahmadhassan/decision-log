@@ -5,6 +5,7 @@ import "@fontsource/instrument-sans/500.css";
 import "@fontsource/instrument-sans/600.css";
 import "@fontsource/instrument-sans/700.css";
 import "@fontsource/herr-von-muellerhoff/400.css";
+import "lenis/dist/lenis.css";
 import App from "./App";
 
 const rootElement = document.getElementById("root");

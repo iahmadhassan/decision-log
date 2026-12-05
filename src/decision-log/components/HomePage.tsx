@@ -77,9 +77,15 @@ export default function HomePage() {
                         behind our product decisions
                     </p>
                     <p className='col-span-2 col-start-5 whitespace-normal text-right'>
-                        keep the context.
-                        <br />
-                        skip the repeat debate →
+                        <a
+                            href='#/prompts'
+                            aria-label='Read the prompts I used to create Decision Log'
+                            className='text-inherit no-underline hover:underline focus-visible:outline-1 focus-visible:outline-offset-2'
+                        >
+                            keep the context.
+                            <br />
+                            skip the repeat debate →
+                        </a>
                     </p>
                 </div>
 
@@ -132,7 +138,7 @@ export default function HomePage() {
 
             </header>
 
-            <div className='site-grid mx-2 mt-3 mb-40 px-0 md:mx-[2.8vw] md:mt-3 md:mb-80'>
+            <div className='site-grid mx-2 mt-3 mb-10 px-0 md:mx-[2.8vw] md:mt-3'>
                 <div className='col-span-6 md:col-span-3'>
                     <p>decision log</p>
                     <p>2026</p>
