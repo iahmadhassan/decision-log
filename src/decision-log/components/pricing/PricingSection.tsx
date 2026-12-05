@@ -37,7 +37,7 @@ const TIERS: PricingTier[] = [
     },
     {
         index: '02',
-        label: 'teams · recommended',
+        label: 'teams · standard',
         name: 'Studio',
         summary: 'For product & engineering teams aligning around shared reasoning.',
         monthlyPrice: '$18',
@@ -73,6 +73,10 @@ const TIERS: PricingTier[] = [
     },
 ]
 
+const editorialSerifStyle = {
+    fontFamily: 'Georgia, "Times New Roman", serif',
+} as const
+
 export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
     const [billing, setBilling] = useState<BillingCycle>('annual')
 
@@ -84,12 +88,13 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
         >
             <div className='mb-7 flex flex-col gap-5 md:mb-9 md:flex-row md:items-end md:justify-between'>
                 <div className='min-w-0'>
-                    <p className='text-[11px] font-medium tracking-[0.06em] text-[#6f685c]'>
+                    <p className='text-[11px] font-medium tracking-[0.04em] text-[#6f685c]'>
                         pricing
                     </p>
                     <h2
                         id='pricing-heading'
-                        className='mt-2 whitespace-normal font-sans text-[clamp(1.75rem,3vw,2.85rem)] font-bold uppercase leading-[1] tracking-[-0.045em] text-foreground md:whitespace-nowrap'
+                        style={editorialSerifStyle}
+                        className='mt-2 whitespace-normal text-[clamp(1.85rem,3.3vw,3.1rem)] font-normal uppercase leading-[0.95] tracking-[-0.05em] text-foreground md:whitespace-nowrap'
                     >
                         Simple terms for lasting memory.
                     </h2>
@@ -98,7 +103,7 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
                 <div
                     role='group'
                     aria-label='Billing frequency'
-                    className='inline-flex w-fit shrink-0 items-center rounded-full border border-[#1e1d1a]/18 bg-white/45 p-1'
+                    className='inline-flex w-fit shrink-0 items-center rounded-full border border-[#1e1d1a]/22 bg-[rgb(244_238_227/0.8)] p-1'
                 >
                     <button
                         type='button'
@@ -143,51 +148,45 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
                     return (
                         <article
                             key={tier.index}
-                            className={`flex flex-col justify-between rounded-[22px] border p-6 transition-all duration-300 md:p-7 ${
+                            className={`flex flex-col justify-between rounded-[20px] border p-6 transition-all duration-300 md:p-7 ${
                                 isFeatured
-                                    ? 'border-[#171717] bg-[#171717] text-[#f4eee3] shadow-[0_18px_40px_rgb(23_23_23/0.12)] hover:-translate-y-0.5'
-                                    : 'border-[#1e1d1a]/15 bg-white/45 text-foreground hover:-translate-y-0.5 hover:border-[#1e1d1a]/28 hover:bg-white/65'
+                                    ? 'border-[#1e1d1a]/34 bg-[#ebe3d3]/80 hover:-translate-y-0.5 hover:border-[#1e1d1a]/48'
+                                    : 'border-[#1e1d1a]/16 bg-white/32 hover:-translate-y-0.5 hover:border-[#1e1d1a]/28 hover:bg-white/48'
                             }`}
                         >
                             <div>
-                                <div className='flex items-center justify-between text-[11px] font-medium tracking-[0.05em]'>
-                                    <span
-                                        className={`tabular-nums ${
-                                            isFeatured ? 'text-[#f4eee3]/55' : 'text-[#6f685c]'
-                                        }`}
-                                    >
+                                <div className='flex items-center justify-between text-[11px] font-medium tracking-[0.04em]'>
+                                    <span className='tabular-nums text-[#6f685c]'>
                                         {tier.index}
                                     </span>
                                     <span
                                         className={
-                                            isFeatured ? 'text-[#cb9f4d]' : 'text-[#6f685c]'
+                                            isFeatured ? 'text-[#68704c]' : 'text-[#6f685c]'
                                         }
                                     >
                                         {tier.label}
                                     </span>
                                 </div>
 
-                                <h3 className='mt-5 font-sans text-[22px] font-bold uppercase tracking-[-0.03em] md:text-[24px]'>
+                                <h3
+                                    style={editorialSerifStyle}
+                                    className='mt-5 text-[28px] font-normal uppercase leading-none tracking-[-0.035em] text-foreground md:text-[32px]'
+                                >
                                     {tier.name}
                                 </h3>
 
-                                <p
-                                    className={`mt-1.5 whitespace-normal font-sans text-[13.5px] font-normal normal-case leading-[1.45] md:min-h-[2.9em] ${
-                                        isFeatured ? 'text-[#f4eee3]/72' : 'text-[#5c564c]'
-                                    }`}
-                                >
+                                <p className='mt-2.5 whitespace-normal font-sans text-[13.5px] font-normal normal-case leading-[1.45] text-[#5c564c] md:min-h-[2.9em]'>
                                     {tier.summary}
                                 </p>
 
-                                <div className='mt-6 flex items-baseline gap-2'>
-                                    <span className='font-sans text-[40px] font-bold leading-none tracking-[-0.05em] tabular-nums md:text-[46px]'>
+                                <div className='mt-6 flex items-baseline gap-2.5'>
+                                    <span
+                                        style={editorialSerifStyle}
+                                        className='text-[44px] font-normal leading-none tracking-[-0.04em] text-foreground tabular-nums md:text-[50px]'
+                                    >
                                         {price}
                                     </span>
-                                    <span
-                                        className={`whitespace-normal font-sans text-[12px] font-medium normal-case ${
-                                            isFeatured ? 'text-[#f4eee3]/60' : 'text-[#6f685c]'
-                                        }`}
-                                    >
+                                    <span className='whitespace-normal font-sans text-[12px] font-medium normal-case text-[#6f685c]'>
                                         {tier.unit}
                                         {showBillingNote
                                             ? ` · ${billing === 'annual' ? 'annual' : 'monthly'}`
@@ -195,20 +194,14 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
                                     </span>
                                 </div>
 
-                                <ul
-                                    className={`mt-6 space-y-2 border-t pt-5 font-sans text-[13px] font-normal normal-case leading-[1.45] ${
-                                        isFeatured
-                                            ? 'border-[#f4eee3]/14 text-[#f4eee3]/85'
-                                            : 'border-[#1e1d1a]/10 text-[#3a362e]'
-                                    }`}
-                                >
+                                <ul className='mt-6 space-y-2 border-t border-[#1e1d1a]/12 pt-5 font-sans text-[13px] font-normal normal-case leading-[1.45] text-[#3a362e]'>
                                     {tier.features.map((feature) => (
                                         <li key={feature} className='flex items-start gap-2.5'>
                                             <span
                                                 aria-hidden='true'
                                                 className={`mt-[1px] select-none ${
                                                     isFeatured
-                                                        ? 'text-[#cb9f4d]'
+                                                        ? 'text-[#68704c]'
                                                         : 'text-[#8c8475]'
                                                 }`}
                                             >
@@ -224,7 +217,7 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
                                 {tier.href ? (
                                     <a
                                         href={tier.href}
-                                        className='inline-flex min-h-[42px] w-full items-center justify-center rounded-full border border-[#1e1d1a]/22 px-5 font-sans text-[13px] font-semibold normal-case tracking-[-0.01em] text-foreground no-underline transition-colors hover:border-[#171717] hover:bg-[#171717] hover:text-[#f4f2ec] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6f685c]'
+                                        className='inline-flex min-h-[40px] w-full items-center justify-center rounded-full border border-[#1e1d1a]/24 px-5 font-sans text-[13px] font-semibold normal-case tracking-[-0.01em] text-foreground no-underline transition-colors hover:border-[#171717] hover:bg-[#171717] hover:text-[#f4f2ec] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6f685c]'
                                     >
                                         {tier.ctaLabel}
                                     </a>
@@ -232,10 +225,10 @@ export function PricingSection({ onTryDemo }: { onTryDemo?: () => void }) {
                                     <button
                                         type='button'
                                         onClick={() => onTryDemo?.()}
-                                        className={`inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center rounded-full px-5 font-sans text-[13px] font-semibold normal-case tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6f685c] ${
+                                        className={`inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center rounded-full px-5 font-sans text-[13px] font-semibold normal-case tracking-[-0.01em] transition-all focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6f685c] ${
                                             isFeatured
-                                                ? 'bg-[#f4eee3] text-[#171717] hover:bg-white'
-                                                : 'border border-[#1e1d1a]/22 bg-transparent text-foreground hover:border-[#171717] hover:bg-[#171717] hover:text-[#f4f2ec]'
+                                                ? 'bg-[#171717] text-[#f4f2ec] hover:bg-[#4a4945]'
+                                                : 'border border-[#1e1d1a]/24 bg-transparent text-foreground hover:border-[#171717] hover:bg-[#171717] hover:text-[#f4f2ec]'
                                         }`}
                                     >
                                         {tier.ctaLabel}
