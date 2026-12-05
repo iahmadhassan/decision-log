@@ -130,7 +130,7 @@ function AppShell() {
         <>
           <div style={{ display: view === "landing" ? "block" : "none" }}>
             <WebglProvider>
-              <HomePage />
+              <HomePage onTryDemo={openDemo} />
             </WebglProvider>
           </div>
           <div style={{ display: view === "demo" ? "block" : "none" }}>

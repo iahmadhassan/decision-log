@@ -13,8 +13,9 @@ import { WebglImage } from './webgl-image/webgl-image'
 import { WebglText } from './webgl-text/webgl-text'
 import { GooeyHoverGallery } from './gooey-hover/GooeyHoverGallery'
 import { TrustedByCarousel } from './trusted-by/TrustedByCarousel'
+import { PricingSection } from './pricing/PricingSection'
 
-export default function HomePage() {
+export default function HomePage({ onTryDemo }: { onTryDemo?: () => void }) {
     const footerRef = useRef<HTMLElement>(null)
     const webglEnabled = useWebglEnabled()
     const mouseCoords = useMouseCoords()
@@ -151,6 +152,8 @@ export default function HomePage() {
             <TrustedByCarousel />
 
             <GooeyHoverGallery />
+
+            <PricingSection onTryDemo={onTryDemo} />
 
             <section className='relative z-1 pt-8 h-76 md:pt-12 md:h-120 flex flex-col justify-between bg-background'>
                 <div className='site-grid'>
